@@ -4,5 +4,5 @@ Currently, synthia is intended to be a monophonic subtractive synthesizer based 
 
 
 # Table of Contents
-[Digitally controlled oscillator]
+[Digitally controlled oscillator](https://github.com/zuck555/synthia/wiki/Digitally-Controlled-Oscillator-(DCO))
 
