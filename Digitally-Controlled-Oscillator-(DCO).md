@@ -4,9 +4,26 @@ I'm not a software person by training so the code is definitely not optimized as
 
 An issue I have always had with traditional voltage controlled oscillators has been the temperature sensitivity and potential tuning issues related to the temperature. My solution for solving these tuning issues is to implement a digitally controlled oscillator (DCO). I'm pretty sure this type of oscillator was popular in the 80's.
 
-The basic DCO described below starts with this sawtooth generator circuit:
+The basic Arduino-based DCO starts with this sawtooth generator circuit:
 
+![picture](https://github.com/zuck555/synthia/blob/master/DCO/DIGITALCONTROLPORTION.PNG)
 
+Let's break it down.
+
+Table of contents:
+- [Basic saw-tooth oscillator core](#basic-saw-tooth-oscillator-core)
+  * [RC Integrator Theory](#rc-integrator-theory)
+  * [Adding a reset switch to the RC integrator](#adding-a-reset-switch-to-the-rc-integrator)
+- [Digital control of saw-tooth oscillator core](#digital-control-of-saw-tooth-oscillator-core)
+  * [Equations for constant amplitude output over a wide frequency range](#equations-for-constant-amplitude-output-over-a-wide-frequency-range)
+    + [Amplitude control](#amplitude-control)
+    + [Frequency control](#frequency-control)
+- [Saw-tooth waveform conditioning for eurorack systems](#saw-tooth-waveform-conditioning-for-eurorack-systems)
+  * [Square wave with variable pulse-width](#square-wave-with-variable-pulse-width)
+  * [Triangle wave](#triangle-wave)
+
+<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
+   
 
 # Basic saw-tooth oscillator core
 Let's begin with the basic analog oscillator core, a saw-tooth wave generator (triangle waves are the other common oscillator core architecture but I won't discuss that here). 
