@@ -4,18 +4,20 @@ I'm not a software person by training so the code is definitely not optimized as
 
 An issue I have always had with traditional voltage controlled oscillators has been the temperature sensitivity and potential tuning issues related to the temperature. My solution for solving these tuning issues is to implement a digitally controlled oscillator (DCO). I'm pretty sure this type of oscillator was popular in the 80's.
 
-Before diving into the details, let's start with a graphical road map. I'll describe each of the parts in detail later in an order that builds the DCO from the ground up.
+The basic DCO described below starts with this sawtooth generator circuit:
 
-*picture*
+
 
 # Basic saw-tooth oscillator core
 Let's begin with the basic analog oscillator core, a saw-tooth wave generator (triangle waves are the other common oscillator core architecture but I won't discuss that here). 
 One way to make a saw-tooth wave oscillator is to create an RC integrator circuit with a reset switch that is triggered once the integrator's output reaches a certain point.
 
 ## RC Integrator Theory
+An RC integrator is an op amp circuit that _mathematically integrates_ its input. Basically we are integrating a constant voltage level to get a line with a slope which is determined by the components. 
 
-![picture](http://github.com/zuck555/synthia/DCO/rc_integrator.PNG)
-An RC integrator is an op amp circuit that _mathematically integrates_ its input. Basically we are integrating a constant voltage level to get a line with a slope which is determined by the components. The actual equation of the RC integrator is as follows:
+![picture](https://github.com/zuck555/synthia/blob/master/DCO/rc_integrator.PNG)
+
+The actual equation of the RC integrator is as follows:
 
 ![equation](http://latex.codecogs.com/png.latex?V_{out}&space;=&space;-\frac{1}{R1&space;*&space;C1}&space;\int_{0}^{t}V_{in}dt "RC integrator equation")
 
@@ -29,7 +31,7 @@ The voltage at the first terminal of R1 is converted to a current, i, through R1
 ## Adding a reset switch to the RC integrator
 To make the integrator reset and start again, we have to somehow get the output back to 0V and allow the integrator to start again. Assume the charge voltage at VIN is constant. The reset is done by rapidly discharging (shorting) the integrating capacitor C1. In the circuit, I have implemented a simple N-channel transistor to discharge C1.
 
-*rc with reset*
+![picture](https://github.com/zuck555/synthia/blob/master/DCO/RC_INTEGRATOR_WITH_RESET.PNG)
 
 # Digital control of saw-tooth oscillator core
 
@@ -51,7 +53,7 @@ R1: 100kOhm
 C1: 100nF
 
 These choices turn the ugly time constant fraction in the front of the RC integrator equation into a nice easy 100.
-
+### Amplitude control
 I wanted to be able to hit B7 (~7902 Hz) with this DCO, so that was made into a requirement. The maximum frequency will require the maximum charge current provided through R1 and limited by the Arduino's maximum output voltage. For controlling the charge voltage I am using one of the Arduino's default PWM pins, filtered through a passive RC low-pass filter with a cutoff at about 10Hz. As long as the cutoff is well below the PWM frequency, the output will approximate a DC value.
 
 Let's return to that simplified integrator equation and plug in this maximum frequency value to find what the amplitude will be at the high end of the frequency limit.
@@ -74,6 +76,7 @@ Solving for fmin finally yields a total frequency range of 33-7902 Hz of digital
 
 By solving this equation for VIN over this entire frequency range, we are halfway to having an in-tune, constant amplitude DCO core. Hint, solve VIN at all of the MIDI note frequencies (or for each discrete step within your desired frequency range).
 
+### Frequency control
 After solving over the frequency range, we have an idea of _where_ to reset the integrator. Now we need to calculate _when_ to reset the integrator.
 
 The reset frequency is set by a timer inside of the Arduino, specifically `Timer1`. The timer's period is set by the desired output frequency, which is set by the control voltage going into the Arduino. In the current version, this control voltage is actually a MIDI note-on signal, and is limited to discrete MIDI notes. It was just convenient to do it that way. With proper signal conditioning and well optimized live calculations, an actual control voltage can be used to control the frequency in the same way. Theoretically, 10-bit pitch control could be realized if the in-built ADC is used for control voltage and the equations are solved on the fly. I instead used lookup tables without interpolation because I am using MIDI and wanted to save myself some memory. I'd like to improve analog CV functionality some day.
