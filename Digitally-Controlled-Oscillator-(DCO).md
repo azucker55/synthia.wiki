@@ -13,6 +13,8 @@ Let's begin with the basic analog oscillator core, a saw-tooth wave generator (t
 One way to make a saw-tooth wave oscillator is to create an RC integrator circuit with a reset switch that is triggered once the integrator's output reaches a certain point.
 
 ## RC Integrator Theory
+
+![picture](http://github.com/zuck555/synthia/DCO/rc_integrator.PNG)
 An RC integrator is an op amp circuit that _mathematically integrates_ its input. Basically we are integrating a constant voltage level to get a line with a slope which is determined by the components. The actual equation of the RC integrator is as follows:
 
 ![equation](http://latex.codecogs.com/png.latex?V_{out}&space;=&space;-\frac{1}{R1&space;*&space;C1}&space;\int_{0}^{t}V_{in}dt "RC integrator equation")
