@@ -4,11 +4,11 @@ I'm not a software person by training so the code is definitely not optimized as
 
 An issue I have always had with traditional voltage controlled oscillators has been the temperature sensitivity and potential tuning issues related to the temperature. My solution for solving these tuning issues is to implement a digitally controlled oscillator (DCO). I'm pretty sure this type of oscillator was popular in the 80's.
 
-The basic Arduino-based DCO starts with this sawtooth generator circuit:
+The Arduino-based DCO starts with this sawtooth generator circuit:
 
 ![picture](https://github.com/zuck555/synthia/blob/master/DCO/DIGITALCONTROLPORTION.PNG)
 
-Let's break it down.
+The rest of the DCO is simple amplification circuits and a few wave shapers to make other waveforms out of this saw-tooth. Let's break it down.
 
 Table of contents:
 - [Basic saw-tooth oscillator core](#basic-saw-tooth-oscillator-core)
@@ -19,11 +19,11 @@ Table of contents:
     + [Amplitude control](#amplitude-control)
     + [Frequency control](#frequency-control)
 - [Saw-tooth waveform conditioning for eurorack systems](#saw-tooth-waveform-conditioning-for-eurorack-systems)
+- [Saw-tooth wave shaping](#saw-tooth-wave-shaping)
   * [Square wave with variable pulse-width](#square-wave-with-variable-pulse-width)
   * [Triangle wave](#triangle-wave)
+  * [Sinusoid wave](#sinusoid-wave)
 
-<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
-   
 
 # Basic saw-tooth oscillator core
 Let's begin with the basic analog oscillator core, a saw-tooth wave generator (triangle waves are the other common oscillator core architecture but I won't discuss that here). 
@@ -43,7 +43,7 @@ Which simplifies to:
 ![equation](http://latex.codecogs.com/png.latex?V_{out}&space;=&space;\frac{-1}{R1&space;*&space;C1}&space;V_{in}t "RC integrator equation simplified")
 
 Let's assume we start with the output at 0V and we apply a control voltage at VIN. We know that an op amp needs to try to keep its inputs equal, in this case the reference voltage is the non-inverting input which is held at ground potential.
-The voltage at the first terminal of R1 is converted to a current, i, through R1 and then begins to charge C1. As the current through R1 charges C1, the inverting input begins to rise in potential. To counter this, the output of the op amp starts to go negative in an attempt to balance the input potentials. Considering we are applying a constant current, we get a linear rise in voltage on the inverting input of the op amp meaning we get a linear fall in voltage on the output of the op amp. If left unattended, the op amp will eventually saturate to its negative rail, or at least close to it. This will only happen once and won't make that sweet buzzy saw-tooth oscillator we are looking for. To make what is perceived as a tone, the integrator needs to be continuously reset.
+The voltage at the first terminal of R1 is converted to a current, _i_, through R1 and then begins to charge C1. As the current through R1 charges C1, the inverting input begins to rise in potential. To counter this, the output of the op amp starts to go negative in an attempt to balance the input potentials. Considering we are applying a constant current, we get a linear rise in voltage on the inverting input of the op amp meaning we get a linear fall in voltage on the output of the op amp. If left unattended, the op amp will eventually saturate to its negative rail, or at least close to it. This will only happen once and won't make that sweet buzzy saw-tooth oscillator we are looking for. To make what is perceived as a tone, the integrator needs to be continuously reset.
 
 ## Adding a reset switch to the RC integrator
 To make the integrator reset and start again, we have to somehow get the output back to 0V and allow the integrator to start again. Assume the charge voltage at VIN is constant. The reset is done by rapidly discharging (shorting) the integrating capacitor C1. In the circuit, I have implemented a simple N-channel transistor to discharge C1.
@@ -55,13 +55,13 @@ To make the integrator reset and start again, we have to somehow get the output 
 I decided I wanted a constant amplitude saw-tooth wave across a certain frequency range, and so some equations had to be developed and solved. In a fully analog oscillator, this is inherently handled by the exponential converter (providing exponential charge current to C1) and a fixed value comparator of some sort in an elegant closed loop fashion. 
 For the digital implementation, I have put all of the feedback into a microcontroller in an equation based approach. 
 
-The two things that control the frequency of this type of oscillator are: the charge current, i, and the timing of when the integrator is reset. When both of these parameters are synchronized, a constant amplitude saw-tooth wave is reliably generated. 
+The two things that control the frequency of this type of oscillator are: the charge current, _i_, and the timing of when the integrator is reset. When both of these parameters are synchronized, a constant amplitude saw-tooth wave is reliably generated. 
 
 In this design, these equations are controlled by component selection, and the frequency range is limited by the possible charge current. In an Arduino, we are limited to about 4.7V output and the charge current is limited by R1 and the Arduino's allowable output current.
 
 ## Equations for constant amplitude output over a wide frequency range
 It would be nice if the oscillator stays the same amplitude over the whole frequency range. A few equations will help here.
-The values in the integrator do not actually matter a whole lot from what I can tell. I chose easy ratios to keep the maths simple. On my Arduino, I measured a maximum output voltage of 4.736V. That will be used moving forward. 
+The values in the integrator do not actually matter a whole lot. I chose easy ratios to keep the maths simple. On my Arduino, I measured a maximum output voltage of 4.736V. That will be used moving forward. 
 
 I simply chose values for R1 and C1. 
 
@@ -69,7 +69,7 @@ R1: 100kOhm
 
 C1: 100nF
 
-These choices turn the ugly time constant fraction in the front of the RC integrator equation into a nice easy 100.
+These choices turn the time constant fraction in the front of the RC integrator equation into a nice easy 100.
 
 ### Amplitude control
 The oscillator should have a constant amplitude across the entire operating range. That's requirement number one. This oscillator topology will be limited in amplitude at its highest frequency, so that's going to be our initial operating amplitude before any additional amplification.
@@ -105,18 +105,17 @@ In less words, the frequency is set when a MIDI note is read in and `Timer1` is 
 
 With these two parameters synchronized to change with the MIDI note, we have a well behaved saw-tooth generator. Although it may be well behaved, it needs additional signal conditioning so that it looks more like a proper saw-tooth oscillator that you would see in a eurorack system.
 
-If you're a graphical learner like me, the entire process can be summed up in this flowchart:
-
 # Saw-tooth waveform conditioning for eurorack systems
 The previous sections built up an RC integrator with a reset transistor where capacitor charge current, i, and the reset transistor are both controlled digitally based on a MIDI input. The signal's output amplitude is between 0 and -60 mV, which is not particularly suitable for eurorack levels. This output needs to be amplified up to +/-10V and also be centered about 0V for it to fit in with other eurorack signals.
 
 The easiest way to do this is by sending the output into an inverting amplifier with a dc blocking capacitor in between the two. A gain of about 167x is needed to reach eurorack levels (+/-10V). This is easily implemented with an op-amp and dc blocking capacitor on the output of the DCO core.
 
-#Saw-tooth wave shaping 
+# Saw-tooth wave shaping 
 ## Square wave with variable pulse-width
-To make a variable-width rectangle wave with a saw-tooth wave as an input is not too complex. Essentially the circuit can be boiled down to a window comparator with a variable set point. That looks something like this:
+To make a variable-width rectangle wave with a saw-tooth wave as an input is not too complex. It is just a comparator with a variable set-point. If the set point is in the middle, you get a square wave with an amplitude equal to (or slightly less than) the op-amp supply rails. If it is set to either extreme, the pulse-width changes.
 
 *window comparator with variable set point*
 
 ## Triangle wave
-The triangle wave shaper is a little more complex, and requires a bit of logic.
+
+## Sinusoid wave
