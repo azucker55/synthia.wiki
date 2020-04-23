@@ -42,8 +42,8 @@ Which simplifies to:
 
 ![equation](http://latex.codecogs.com/png.latex?V_{out}&space;=&space;\frac{-1}{R1&space;*&space;C1}&space;V_{in}t "RC integrator equation simplified")
 
-Let's assume we start with the output at 0V and we apply a control voltage at VIN of 1V. We know that an op amp needs to try to keep its inputs equal, in this case the reference voltage is the non-inverting input which is held at ground potential.
-The voltage at the first terminal of R1 is converted to a current, i, through R1 and then begins to charge C1. As the current through R1 charges C1, the inverting input begins to rise in potential. To counter this, the output of the op amp starts to go negative in an attempt to balance the input potentials. Considering we are applying a constant current, we get a linear rise in voltage on the inverting input of the op amp meaning we get a linear fall in voltage on the output of the op amp. If left unattended, the op amp will eventually saturate to its negative rail, or at least close to it. This will only happen once and won't make that sweet buzzy saw-tooth oscillator we are looking for. TO make a sound, the integrator needs to be continuously reset.
+Let's assume we start with the output at 0V and we apply a control voltage at VIN. We know that an op amp needs to try to keep its inputs equal, in this case the reference voltage is the non-inverting input which is held at ground potential.
+The voltage at the first terminal of R1 is converted to a current, i, through R1 and then begins to charge C1. As the current through R1 charges C1, the inverting input begins to rise in potential. To counter this, the output of the op amp starts to go negative in an attempt to balance the input potentials. Considering we are applying a constant current, we get a linear rise in voltage on the inverting input of the op amp meaning we get a linear fall in voltage on the output of the op amp. If left unattended, the op amp will eventually saturate to its negative rail, or at least close to it. This will only happen once and won't make that sweet buzzy saw-tooth oscillator we are looking for. To make what is perceived as a tone, the integrator needs to be continuously reset.
 
 ## Adding a reset switch to the RC integrator
 To make the integrator reset and start again, we have to somehow get the output back to 0V and allow the integrator to start again. Assume the charge voltage at VIN is constant. The reset is done by rapidly discharging (shorting) the integrating capacitor C1. In the circuit, I have implemented a simple N-channel transistor to discharge C1.
@@ -70,10 +70,13 @@ R1: 100kOhm
 C1: 100nF
 
 These choices turn the ugly time constant fraction in the front of the RC integrator equation into a nice easy 100.
-### Amplitude control
-I wanted to be able to hit B7 (~7902 Hz) with this DCO, so that was made into a requirement. The maximum frequency will require the maximum charge current provided through R1 and limited by the Arduino's maximum output voltage. For controlling the charge voltage I am using one of the Arduino's default PWM pins, filtered through a passive RC low-pass filter with a cutoff at about 10Hz. As long as the cutoff is well below the PWM frequency, the output will approximate a DC value.
 
-Let's return to that simplified integrator equation and plug in this maximum frequency value to find what the amplitude will be at the high end of the frequency limit.
+### Amplitude control
+The oscillator should have a constant amplitude across the entire operating range. That's requirement number one. This oscillator topology will be limited in amplitude at its highest frequency, so that's going to be our initial operating amplitude before any additional amplification.
+
+I wanted to be able to hit B7 (~7902 Hz) with this DCO, so that's requirement number two. The maximum frequency is limited by the charge current that is set through R1 and by the Arduino's maximum output voltage because that is what dictates the "slope" of the saw-tooth. For controlling the charge voltage I am using one of the Arduino's default PWM pins, filtered through a passive RC low-pass filter with a cutoff at about 10Hz (formed by R2 and C2). As long as the cutoff is well below the PWM frequency, the output will approximate a DC value.
+
+Let's return to that simplified integrator equation and plug in this maximum frequency value to find what the amplitude will be at the high end of the frequency limit based on the chosen component values. (Changing the resistor value will allow faster charging and higher amplitude.)
 
 ![equation](http://latex.codecogs.com/png.latex?t&space;=&space;\frac{1}{7902}&space;=&space;126.55&space;\mu&space;s "Time calculation")
 
@@ -83,7 +86,7 @@ Plug in:
 
 We have solved the maximum possible amplitude based on component selection and the Arduino's output voltage limits. Now we can back-solve this equation to find the minimum frequency possible while keeping the constant amplitude requirement.
 
-The minimum charge current is dependent on the lowest non-zero voltage that the Arduino can output. Using the `analogOut()` function, a value of `1` (in a range of `0-255`) is approximately 18mV with the maximum of `255` being equivalent to 4.736V.
+The minimum charge current is dependent on the lowest non-zero voltage that the Arduino can output. Using the `analogOut()` function, a value of `1` (in a range of `0-255`) is approximately 18mV (4.736 / 256) with the maximum of `255` being equivalent to 4.736V.
 
 Therefore, the minimum frequency that this DCO can hit while maintaining a constant amplitude across the entire frequency range is calculated by rearranging the above equation and solving for fmin.
 
@@ -94,13 +97,15 @@ Solving for fmin finally yields a total frequency range of 33-7902 Hz of digital
 By solving this equation for VIN over this entire frequency range, we are halfway to having an in-tune, constant amplitude DCO core. Hint, solve VIN at all of the MIDI note frequencies (or for each discrete step within your desired frequency range).
 
 ### Frequency control
-After solving over the frequency range, we have an idea of _where_ to reset the integrator. Now we need to calculate _when_ to reset the integrator.
+After solving over the frequency range, we have an idea of _where_ to reset the integrator and can control that by using the `chargeVoltagePin`. Now we need to understand _when_ to reset the integrator and how to control that using the `DcoResetPin`.
 
-The reset frequency is set by a timer inside of the Arduino, specifically `Timer1`. The timer's period is set by the desired output frequency, which is set by the control voltage going into the Arduino. In the current version, this control voltage is actually a MIDI note-on signal, and is limited to discrete MIDI notes. It was just convenient to do it that way. With proper signal conditioning and well optimized live calculations, an actual control voltage can be used to control the frequency in the same way. Theoretically, 10-bit pitch control could be realized if the in-built ADC is used for control voltage and the equations are solved on the fly. I instead used lookup tables without interpolation because I am using MIDI and wanted to save myself some memory. I'd like to improve analog CV functionality some day.
+The reset frequency is set by a timer inside of the Arduino, specifically `Timer1`. The timer's period is set by the desired output frequency, which is set by the control voltage going into the Arduino. In the current version, this control voltage is actually a MIDI note-on signal, and is limited to discrete MIDI notes. It was just convenient to do it that way. With proper signal conditioning and well optimized live calculations, an actual control voltage can be used to control the frequency in the same way. (Actually the current version of the code can handle this. The output is just discrete like a keyboard, not smooth like a traditional VCO.)
 
 In less words, the frequency is set when a MIDI note is read in and `Timer1` is set to that corresponding period. The charge voltage VIN is also adjusted based on this MIDI note and the constant amplitude calculations.
 
 With these two parameters synchronized to change with the MIDI note, we have a well behaved saw-tooth generator. Although it may be well behaved, it needs additional signal conditioning so that it looks more like a proper saw-tooth oscillator that you would see in a eurorack system.
+
+If you're a graphical learner like me, the entire process can be summed up in this flowchart:
 
 # Saw-tooth waveform conditioning for eurorack systems
 The previous sections built up an RC integrator with a reset transistor where capacitor charge current, i, and the reset transistor are both controlled digitally based on a MIDI input. The signal's output amplitude is between 0 and -60 mV, which is not particularly suitable for eurorack levels. This output needs to be amplified up to +/-10V and also be centered about 0V for it to fit in with other eurorack signals.
