@@ -1,14 +1,11 @@
-This is a work in progress digitally controlled oscillator. 
+This is a work in progress digitally controlled oscillator. The beginning is a summary of the entire system, and the following parts will contain supporting information.
 
-I'm not a software person by training so the code is definitely not optimized as well as it could be.
-
-An issue I have always had with traditional voltage controlled oscillators has been the temperature sensitivity and potential tuning issues related to the temperature. My solution for solving these tuning issues is to implement a digitally controlled oscillator (DCO). I'm pretty sure this type of oscillator was popular in the 80's.
-
-The Arduino-based DCO starts with this sawtooth generator circuit:
+Voltage controlled oscillators contain temperature sensitive components that directly affect the tuning of the oscillator. This oscillator should remain in tune with a high precision. This solution contains analog audio outputs with digitally controlled oscillator tuning.
 
 ![picture](https://github.com/zuck555/synthia/blob/master/DCO/DIGITALCONTROLPORTION.PNG)
 
-The rest of the DCO is simple amplification circuits and a few wave shapers to make other waveforms out of this saw-tooth. Let's break it down.
+The entire Digitally Controlled Oscillator (DCO) features a completely analog signal path in combination with digital tuning of the audio source.  The signal path contains an analog integrator with digital reset, a variable set-point comparator, and two amplifying buffers. Pitch can be controlled either by an analog control voltage (CV) or by MIDI note-on messages.
+
 
 Table of contents:
 - [Basic saw-tooth oscillator core](#basic-saw-tooth-oscillator-core)
@@ -108,7 +105,7 @@ With these two parameters synchronized to change with the MIDI note, we have a w
 # Saw-tooth waveform conditioning for eurorack systems
 The previous sections built up an RC integrator with a reset transistor where capacitor charge current, i, and the reset transistor are both controlled digitally based on a MIDI input. The signal's output amplitude is between 0 and -60 mV, which is not particularly suitable for eurorack levels. This output needs to be amplified up to +/-10V and also be centered about 0V for it to fit in with other eurorack signals.
 
-The easiest way to do this is by sending the output into an inverting amplifier with a dc blocking capacitor in between the two. A gain of about 167x is needed to reach eurorack levels (+/-10V). This is easily implemented with an op-amp and dc blocking capacitor on the output of the DCO core.
+The easiest way to do this is by sending the output into an inverting amplifier with a dc blocking capacitor in between the two. A gain of about 330x is needed to reach eurorack levels (+/-10V). This is easily implemented with an op-amp and dc blocking capacitor on the output of the DCO core.
 
 # Saw-tooth wave shaping 
 ## Square wave with variable pulse-width
