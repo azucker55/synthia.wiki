@@ -87,10 +87,14 @@ This control method is more experimental. I have not tested it as much as I have
 
 U1A and associated components form an AC coupled signal conditioning circuit that will convert +/-5V to a +/-2.5V with +2.5V center bias so as to not harm the ADC of the Arduino. A larger input signal will risk damaging the ADC since there is no protection on the input at this time. 
 
+In the firmware, a [moving average filter](https://www.analog.com/media/en/technical-documentation/dsp-book/dsp_book_Ch15.pdf) is implemented to prevent voltage instabilities from changing the pitch. I added this because I did not have a very stable CV to test with. To remove you can set `MAFLENGTH` to 1.
+
+When the control source switch is `HIGH`, MIDI note on messages are used for frequency control. When the control source switch is `LOW` the analog CV is used for frequency control.
+
 ## Signal output conditioning
 The basic saw-tooth core will generate in tune sawtooth waves, but the signal is not suitable for eurorack levels. 
 The output of U2A is a [0 mV] - [-60 mV] ramp wave.
-C4 ac-couples the ramp wave, creating a 30mVp-p signal centered about 0V, and inverting amplifier U3A and associated components amplify and invert the signal with a gain of 330x to +/-10V. A 1k current limiting resistor is placed before the output jack.
+C4 AC-couples the ramp wave, creating a 30mVp-p signal centered about 0V, and inverting amplifier U3A and associated components amplify and invert the signal with a gain of 330x to +/-10V. A 1k current limiting resistor is placed before the output jack.
 
 # Variable pulse-width rectangle wave generator
 A variable set point comparator is used as a simple rectangle wave generator. It uses the saw-tooth output from U3A as an input. When RV1 is centered, a 50% duty cycle square wave is output at the same frequency as the saw-tooth wave. The set point and therefore the pulse-width of the comparator can be modified by changing the wiper position of RV1. This comparator will output a signal of approximately +/-12V (the value of the power rails) which is a little too high for eurorack signal levels. U6A attenuates and inverts the signal to approximately +/-10V. A current limiting 1k resistor is also placed on the output before the jack. 
