@@ -1,10 +1,13 @@
-This is a work in progress digitally controlled oscillator. The beginning is a summary of the entire system, and the following parts will contain supporting information.
+This is a work in progress digitally controlled oscillator (DCO). The beginning is a summary of the entire system, and the following parts will contain supporting information.
 
-Voltage controlled oscillators contain temperature sensitive components that directly affect the tuning of the oscillator. This oscillator should remain in tune with a high precision. This solution contains analog audio outputs with digitally controlled oscillator tuning.
+Voltage controlled oscillators (VCOs) contain temperature sensitive components that directly affect the tuning of the oscillator. This oscillator should remain in tune with a high precision. Digital tuning control mitigates the temperature sensitivity of a traditional VCO.
 
-![picture](https://github.com/zuck555/synthia/blob/master/DCO/DIGITALCONTROLPORTION.PNG)
-
-The entire Digitally Controlled Oscillator (DCO) features a completely analog signal path in combination with digital tuning of the audio source.  The signal path contains an analog integrator with digital reset, a variable set-point comparator, and two amplifying buffers. Pitch can be controlled either by an analog control voltage (CV) or by MIDI note-on messages.
+DCO features:
+* Analog signal path 
+* Digital oscillator tuning controlled by Arduino Nano
+* Saw-tooth wave out (+/- 10 V)
+* Variable pulse-width rectangular wave out (+/- 10 V)
+* Pitch control by an analog control voltage (CV = + / - 5 V) or by MIDI note-on messages.
 
 
 Table of contents:
