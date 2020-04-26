@@ -9,6 +9,7 @@ DCO features:
 * Variable pulse-width rectangular wave out (+/- 10 V)
 * Pitch control by an analog control voltage (CV = + / - 5 V) or by MIDI note-on messages.
 
+![picture](https://github.com/zuck555/synthia/blob/master/DCO/dco-1-sch.png)
 
 Table of contents:
 - [Basic saw-tooth oscillator core](#basic-saw-tooth-oscillator-core)
