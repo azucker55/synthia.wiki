@@ -1,6 +1,6 @@
-Voltage controlled oscillators (VCOs) contain temperature sensitive components that directly affect the tuning of the oscillator. This oscillator should remain in tune with a high precision. Digital tuning control mitigates the temperature sensitivity of a traditional VCO.
+Voltage controlled oscillators (VCOs) contain temperature sensitive components that directly affect the tuning of the oscillator. Digital tuning control mitigates the temperature sensitivity of a traditional VCO. A digital control circuit paired with analog signal generators forms a digitally controlled oscillator (DCO).
 
-Digitally controlled oscillator (DCO) features:
+# Digitally controlled oscillator (DCO) features:
 * Analog signal path 
 * Digital oscillator tuning controlled by Arduino Nano
 * Saw-tooth wave out (+/- 10 V)
@@ -9,7 +9,7 @@ Digitally controlled oscillator (DCO) features:
 
 ![picture](https://github.com/zuck555/synthia/blob/master/DCO/dco-1-sch.png)
 
-Table of contents:
+# Table of contents:
 - [Basic saw-tooth oscillator core](#basic-saw-tooth-oscillator-core)
   * [RC Integrator Theory](#rc-integrator-theory)
   * [Adding a reset switch to the RC integrator](#adding-a-reset-switch-to-the-rc-integrator)
