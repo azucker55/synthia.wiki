@@ -1,8 +1,6 @@
-This is a work in progress digitally controlled oscillator (DCO). The beginning is a summary of the entire system, and the following parts will contain supporting information.
-
 Voltage controlled oscillators (VCOs) contain temperature sensitive components that directly affect the tuning of the oscillator. This oscillator should remain in tune with a high precision. Digital tuning control mitigates the temperature sensitivity of a traditional VCO.
 
-DCO features:
+Digitally controlled oscillator (DCO) features:
 * Analog signal path 
 * Digital oscillator tuning controlled by Arduino Nano
 * Saw-tooth wave out (+/- 10 V)
@@ -115,7 +113,6 @@ The easiest way to do this is by sending the output into an inverting amplifier 
 ## Square wave with variable pulse-width
 To make a variable-width rectangle wave with a saw-tooth wave as an input is not too complex. It is just a comparator with a variable set-point. If the set point is in the middle, you get a square wave with an amplitude equal to (or slightly less than) the op-amp supply rails. If it is set to either extreme, the pulse-width changes.
 
-*window comparator with variable set point*
 
 ## Triangle wave
 
